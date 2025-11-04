@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seu Restaurante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/brands.min.css">
+    
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        :root {
+            --cor-principal: #5d4037; /* Marrom escuro */
+            --cor-secundaria: #8bc34a; /* Verde */
+            --cor-fundo-item: #f5f5f5; /* Fundo bege claro */
+            --cor-texto: #333;
+            --cor-fundo-app: #ffffff;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background-color: var(--cor-fundo-app);
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden; /* Previne scroll horizontal */
+        }
+
+        /* --- HEADER --- */
+        .header {
+            background-color: var(--cor-principal);
+            color: white;
+            padding: 20px;
+            padding-top: 50px; /* Espaço para a barra de status do celular */
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-top .location {
+            display: flex;
+            align-items: center;
+        }
+        .header-top .location i {
+            margin-right: 8px;
+        }
+        .header-top .icons i {
+            font-size: 24px;
+            margin-left: 16px;
+            cursor: pointer;
+        }
+        
+        .header-search {
+            width: 100%;
+            position: relative;
+        }
+        .header-search input {
+            width: 100%;
+            padding: 12px 20px 12px 40px; /* Espaço para o ícone */
+            border: none;
+            border-radius: 25px;
+            box-sizing: border-box; /* Garante que o padding não estoure a largura */
+        }
+        .header-search .fa-search {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        /* --- CONTEÚDO (TELAS) --- */
+        .screen {
+            display: none; /* Todas as telas começam escondidas */
+            padding-bottom: 350px; /* Adiciona espaço no final para o formulário de checkout não cobrir */
+            animation: fadeIn 0.3s;
+        }
+        .screen.active {
+            display: block; /* A tela ativa é mostrada */
+        }
+        /* Ajuste para a tela home que tem seu próprio padding */
+        #home-screen {
+            padding-bottom: 0;
+        }
+         /* Ajuste para a tela do carrinho */
+        #cart-screen {
+            padding: 20px;
+            padding-bottom: 450px; /* Garante espaço para o formulário de checkout */
+        }
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* --- TELA INICIAL (HOME) --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--cor-texto);
+        }
+        .section-header a {
+            text-decoration: none;
+            color: var(--cor-secundaria);
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .categories {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .category-item {
+            cursor: pointer;
+        }
+        .category-item .icon {
+            width: 70px;
+            height: 70px;
+            background-color: var(--cor-fundo-item);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: var(--cor-principal);
+            margin-bottom: 5px;
+            transition: all 0.2s ease-in-out;
+        }
+        .category-item span {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--cor-texto);
+        }
+
+        /* --- NOVO: ESTILO DA CATEGORIA ATIVA --- */
+        .category-item.active .icon {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transform: scale(1.05);
+            background-color: #e8f5e9; /* Um verde bem claro */
+        }
+
+
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        /* --- NOVO: Wrapper para listas de produtos --- */
+        .product-list-wrapper {
+            display: block; /* Será controlado por JS */
+        }
+
+        .product-card {
+            display: flex;
+            align-items: center;
+            background-color: var(--cor-fundo-item);
+            border-radius: 15px;
+            padding: 10px;
+        }
+        .product-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        .product-card .info {
+            flex-grow: 1;
+        }
+        .product-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+        }
+        .product-card .vendor {
+            font-size: 0.8rem;
+            color: #777;
+            margin-bottom: 5px;
+        }
+        .product-card .price {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--cor-texto);
+        }
+        .product-card .buy-button {
+            background-color: var(--cor-secundaria);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        /* --- TELA DO CARRINHO (CHECKOUT) --- */
+        .cart-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .cart-header .back-button {
+            font-size: 1.5rem;
+            color: var(--cor-principal);
+            background: var(--cor-fundo-item);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-right: 15px;
+        }
+        .cart-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--cor-principal);
+        }
+
+        #cart-items-list {
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            background-color: var(--cor-fundo-item);
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        .cart-item .info {
+            flex-grow: 1;
+        }
+        .cart-item .info h3 { margin: 0 0 5px 0; }
+        .cart-item .info .price { font-weight: bold; }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+        }
+        .quantity-control button {
+            background-color: var(--cor-secundaria);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .quantity-control span {
+            margin: 0 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        /* --- FORMULÁRIO DE CHECKOUT --- */
+        .checkout-form {
+            padding: 20px;
+            background-color: var(--cor-principal);
+            color: white;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            
+            /* Posição fixa no final da tela */
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            max-width: 420px; /* Garante que não ultrapasse o container */
+            max-height: 80vh; /* Altura máxima */
+            overflow-y: auto; /* Permite rolar se o conteúdo for grande */
+            box-sizing: border-box; /* Garante que o padding não estoure a largura */
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #7a5a4d;
+        }
+
+        .checkout-form h3 {
+            margin-top: 20px;
+            border-top: 1px solid #7a5a4d;
+            padding-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .radio-options {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+        .radio-options input[type="radio"] {
+            display: none; /* Esconde o radio button original */
+        }
+        .radio-options label {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background-color: #7a5a4d;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        /* Estilo para a opção selecionada */
+        .radio-options input[type="radio"]:checked + label {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-principal);
+        }
+
+        /* Campos condicionais (Troco e Endereço) */
+        .conditional-field {
+            display: none; /* Começa escondido */
+            background-color: #7a5a4d;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            animation: fadeIn 0.3s;
+        }
+        .conditional-field.visible {
+            display: block; /* Mostra quando a opção é selecionada */
+        }
+
+        .confirm-button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--cor-secundaria);
+            color: var(--cor-principal);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* --- MODAL PIX --- */
+        .modal-overlay {
+            display: none; /* Escondido por padrão */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.visible {
+            display: flex; /* Mostra o modal */
+        }
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal-content h3 {
+            color: var(--cor-principal);
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+        .modal-content p {
+            color: var(--cor-texto);
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        #pix-key-container {
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+        #pix-key-container p {
+             margin: 5px 0;
+        }
+        #pix-key {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--cor-principal);
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            word-wrap: break-word; /* Quebra a chave se for longa */
+            margin-top: 5px;
+        }
+        #pix-message {
+            font-weight: bold;
+            color: #d9534f; /* Um tom de vermelho/alerta */
+        }
+        .modal-content .modal-button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--cor-secundaria);
+            color: var(--cor-principal);
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <section id="home-screen" class="screen active">
+            
+            <header class="header">
+                <div class="header-top">
+                    <div class="location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>123 Anywhere St., Any City</span>
+                    </div>
+                    <div class="icons">
+                        <i class="fas fa-shopping-cart" onclick="showScreen('cart-screen')"></i>
+                        <i class="fas fa-bell"></i>
+                    </div>
+                </div>
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Pesquisar...">
+                </div>
+            </header>
+
+            <main style="padding: 20px;">
+                <div class="section-header">
+                    <h2>Categorias</h2>
+                </div>
+                <div class="categories">
+                    <div class="category-item active" data-category="all" onclick="filterByCategory('all')">
+                        <div class="icon"><i class="fas fa-list-ul"></i></div>
+                        <span>Todos</span>
+                    </div>
+                    <div class="category-item" data-category="pratos" onclick="filterByCategory('pratos')">
+                        <div class="icon"><i class="fas fa-utensils"></i></div>
+                        <span>Pratos</span>
+                    </div>
+                    <div class="category-item" data-category="bebidas" onclick="filterByCategory('bebidas')">
+                        <div class="icon"><i class="fas fa-cocktail"></i></div>
+                        <span>Bebida</span>
+                    </div>
+                    <div class="category-item" data-category="sobremesas" onclick="filterByCategory('sobremesas')">
+                        <div class="icon"><i class="fas fa-ice-cream"></i></div>
+                        <span>Sobremesa</span>
+                    </div>
+                    <div class="category-item" data-category="bolos" onclick="filterByCategory('bolos')">
+                        <div class="icon"><i class="fas fa-birthday-cake"></i></div>
+                        <span>Bolo</span>
+                    </div>
+                </div>
+
+                <div class="product-list-wrapper" id="wrapper-pratos">
+                    <div class="section-header">
+                        <h2>Pratos</h2>
+                        <a onclick="event.preventDefault(); filterByCategory('pratos')">Veja tudo ></a>
+                    </div>
+                    <div class="product-list" id="pratos-list">
+                        </div>
+                </div>
+
+                <div class="product-list-wrapper" id="wrapper-bebidas">
+                    <div class="section-header">
+                        <h2>Bebidas</h2>
+                        <a onclick="event.preventDefault(); filterByCategory('bebidas')">Veja tudo ></a>
+                    </div>
+                    <div class="product-list" id="bebidas-list">
+                        </div>
+                </div>
+                
+                <div class="product-list-wrapper" id="wrapper-sobremesas">
+                    <div class="section-header">
+                        <h2>Sobremesas</h2>
+                        <a onclick="event.preventDefault(); filterByCategory('sobremesas')">Veja tudo ></a>
+                    </div>
+                    <div class="product-list" id="sobremesas-list">
+                        </div>
+                </div>
+                
+                <div class="product-list-wrapper" id="wrapper-bolos">
+                    <div class="section-header">
+                        <h2>Bolos</h2>
+                        <a onclick="event.preventDefault(); filterByCategory('bolos')">Veja tudo ></a>
+                    </div>
+                    <div class="product-list" id="bolos-list">
+                        </div>
+                </div>
+            </main>
+
+        </section>
+
+        <section id="cart-screen" class="screen">
+            
+            <header class="cart-header">
+                <button class="back-button" onclick="showScreen('home-screen')"><i class="fas fa-arrow-left"></i></button>
+                <h2>Pagamento</h2>
+            </header>
+
+            <div id="cart-items-list">
+                </div>
+
+            <div class="checkout-form">
+                
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="summary-subtotal">R$0,00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Taxa de Entrega</span>
+                    <span id="summary-taxa">R$0,00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="summary-total">R$0,00</span>
+                </div>
+
+                <h3>Informações do Pedido</h3>
+                
+                <div class="form-group">
+                    <label>Tipo de Entrega</label>
+                    <div class="radio-options">
+                        <input type="radio" id="delivery-retirada" name="tipoEntrega" value="Retirar no local" onchange="handleDeliveryChange()">
+                        <label for="delivery-retirada"><i class="fas fa-store"></i> Retirar no Local</label>
+                        
+                        <input type="radio" id="delivery-entrega" name="tipoEntrega" value="Entrega" onchange="handleDeliveryChange()">
+                        <label for="delivery-entrega"><i class="fas fa-motorcycle"></i> Entrega</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nome">Seu Nome</label>
+                    <input type="text" id="nome" name="nome" placeholder="Digite seu nome (para retirada ou entrega)" required>
+                </div>
+                
+                <div id="endereco-field" class="conditional-field">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="endereco">Endereço de Entrega</label>
+                        <input type="text" id="endereco" name="endereco" placeholder="Ex: Rua, Número, Bairro" required>
+                    </div>
+                </div>
+
+
+                <h3>Forma de Pagamento</h3>
+                <div class="radio-options">
+                    <input type="radio" id="pay-dinheiro" name="pagamento" value="Dinheiro" onchange="handlePaymentChange()">
+                    <label for="pay-dinheiro"><i class="fas fa-money-bill-wave"></i> Dinheiro</label>
+                    
+                    <input type="radio" id="pay-pix" name="pagamento" value="Pix" onchange="handlePaymentChange()">
+                    <label for="pay-pix"><i class="fab fa-pix"></i> Pix</label>
+                    
+                    <input type="radio" id="pay-cartao" name="pagamento" value="Cartão" onchange="handlePaymentChange()">
+                    <label for="pay-cartao"><i class="fas fa-credit-card"></i> Cartão</label>
+                </div>
+
+                <div id="troco-field" class="conditional-field">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="troco">Precisa de troco? (Se sim, para quanto?)</label>
+                        <input type="text" id="troco" name="troco" placeholder="Ex: Sim, para R$ 100,00">
+                    </div>
+                </div>
+
+                <button class="confirm-button" onclick="confirmOrder()">Confirmar Pedido</button>
+            </div>
+            
+        </section>
+
+    </div>
+
+    <div id="pix-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="pix-restaurant-name">Nome do Seu Restaurante</h3>
+            <p>Seu pedido está quase pronto!</p>
+            
+            <div id="pix-key-container">
+                <p><strong>Chave Pix (CNPJ):</strong></p>
+                <p id="pix-key">00.123.456/0001-00</p>
+            </div>
+
+            <p id="pix-message">
+                <strong>Ao executar o pagamento, envie o comprovante via WhatsApp.</strong>
+            </p>
+
+            <button class="modal-button" onclick="sendWhatsAppMessage()">
+                <i class="fab fa-whatsapp"></i> Finalizar e Enviar Pedido
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // ==============================================
+        // ============ CONFIGURAÇÃO INICIAL ============
+        // ==============================================
+        
+        // !! IMPORTANTE: Altere estas informações
+        const SEU_NUMERO_WHATSAPP = "5543984399533"; // Número fornecido por você
+        const NOME_DO_SEU_RESTAURANTE = "Restaurante da Esquina"; // Exemplo
+        const SUA_CHAVE_PIX = "seu-email@provedor.com"; // Exemplo
+        
+        const TAXA_ENTREGA_PADRAO = 10.00;
+        let taxaEntregaAtual = TAXA_ENTREGA_PADRAO;
+        
+        // Armazena a mensagem final do WhatsApp
+        let MENSAGEM_WHATSAPP = ""; 
+
+        // ==============================================
+        // ======== "BANCO DE DADOS" DE PRODUTOS ========
+        // ==============================================
+        const products = [
+            // Pratos
+            { id: 1, name: "Corn Soup", vendor: "Liceria & Co.", price: 25.00, img: "https://i.imgur.com/80i4K3C.png", category: "pratos" },
+            { id: 2, name: "Kebuli Rice", vendor: "Liceria & Co.", price: 30.00, img: "https://i.imgur.com/sEBYG9f.png", category: "pratos" },
+            { id: 4, name: "Fried Rice", vendor: "Liceria & Co.", price: 30.00, img: "https://i.imgur.com/lD5b7Gz.png", category: "pratos" },
+            { id: 3, name: "French Fries", vendor: "Liceria & Co.", price: 45.00, img: "https://i.imgur.com/E1r9218.png", category: "pratos" },
+            
+            // Bebidas (NOVOS)
+            { id: 5, name: "Coca-Cola Lata", vendor: "Bebidas", price: 6.00, img: "https://via.placeholder.com/100x100.png?text=Coca-Cola", category: "bebidas" },
+            { id: 6, name: "Suco de Laranja", vendor: "Bebidas", price: 8.00, img: "https://via.placeholder.com/100x100.png?text=Suco", category: "bebidas" },
+            
+            // Sobremesas (NOVOS)
+            { id: 7, name: "Pudim de Leite", vendor: "Doces", price: 12.00, img: "https://via.placeholder.com/100x100.png?text=Pudim", category: "sobremesas" },
+            
+            // Bolos (NOVOS)
+            { id: 8, name: "Bolo de Chocolate", vendor: "Bolos", price: 15.00, img: "https://via.placeholder.com/100x100.png?text=Bolo", category: "bolos" }
+        ];
+
+        // ==============================================
+        // ============ CARRINHO DE COMPRAS =============
+        // ==============================================
+        let cart = []; // Array de objetos { ...product, quantity: 1 }
+
+        // Formata valores para R$ (Reais)
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
+        }
+
+        // ==============================================
+        // ======== NOVO: ESTADO DE FILTRAGEM ===========
+        // ==============================================
+        let activeCategory = 'all';
+        let currentSearchTerm = '';
+
+
+        // ==============================================
+        // ==== NOVO: FUNÇÕES DE FILTRAGEM E PESQUISA ===
+        // ==============================================
+
+        /**
+         * Chamada quando o usuário digita na barra de pesquisa.
+         * Atualiza o termo de pesquisa e renderiza os produtos.
+         */
+        function handleSearch() {
+            currentSearchTerm = document.getElementById('search-input').value.toLowerCase();
+            renderProducts();
+        }
+
+        /**
+         * Chamada quando o usuário clica em um ícone de categoria.
+         * Atualiza a categoria ativa, o visual dos botões e renderiza os produtos.
+         */
+        function filterByCategory(categoryName) {
+            activeCategory = categoryName;
+
+            // Atualiza o estado visual (classe 'active')
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.category-item[data-category="${categoryName}"]`).classList.add('active');
+            
+            renderProducts();
+        }
+
+        /**
+         * NOVO: Esta função foi REESCRITA.
+         * Renderiza os produtos na tela com base no activeCategory e currentSearchTerm.
+         */
+        function renderProducts() {
+            const lists = {
+                pratos: document.getElementById('pratos-list'),
+                bebidas: document.getElementById('bebidas-list'),
+                sobremesas: document.getElementById('sobremesas-list'),
+                bolos: document.getElementById('bolos-list')
+            };
+
+            // 1. Limpa todas as listas
+            for (let key in lists) {
+                lists[key].innerHTML = '';
+            }
+            
+            // 2. Filtra os produtos
+            const filteredProducts = products.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(currentSearchTerm);
+                const matchesCategory = (activeCategory === 'all' || product.category === activeCategory);
+                return matchesSearch && matchesCategory;
+            });
+
+            // 3. Adiciona os produtos filtrados às suas respectivas listas
+            filteredProducts.forEach(product => {
+                const productHTML = `
+                    <div class="product-card">
+                        <img src="${product.img}" alt="${product.name}">
+                        <div class="info">
+                            <h3>${product.name}</h3>
+                            <span class="vendor">${product.vendor}</span>
+                            <div class="price">${formatCurrency(product.price)}</div>
+                        </div>
+                        <button class="buy-button" onclick="addToCart(${product.id})">Peça Agora</button>
+                    </div>
+                `;
+                
+                if (lists[product.category]) {
+                    lists[product.category].innerHTML += productHTML;
+                }
+            });
+
+            // 4. Mostra ou esconde as seções inteiras (wrappers) se estiverem vazias
+            document.querySelectorAll('.product-list-wrapper').forEach(wrapper => {
+                const list = wrapper.querySelector('.product-list');
+                if (list.innerHTML.trim() === '') {
+                    // Esconde a seção (header + lista) se não houver produtos nela
+                    wrapper.style.display = 'none';
+                } else {
+                    // Mostra a seção se ela tiver produtos
+                    wrapper.style.display = 'block';
+                }
+            });
+        }
+
+
+        // ==============================================
+        // =========== RENDERIZAÇÃO (CHECKOUT) ==========
+        // ==============================================
+
+        // Exibe os itens na tela do carrinho
+        function renderCart() {
+            const cartElement = document.getElementById('cart-items-list');
+            cartElement.innerHTML = ''; // Limpa a lista
+
+            if (cart.length === 0) {
+                cartElement.innerHTML = '<p style="text-align: center; color: #777;">Seu carrinho está vazio.</p>';
+            } else {
+                cart.forEach(item => {
+                    cartElement.innerHTML += `
+                        <div class="cart-item" data-id="${item.id}">
+                            <img src="${item.img}" alt="${item.name}">
+                            <div class="info">
+                                <h3>${item.name}</h3>
+                                <span class="price">${formatCurrency(item.price)}</span>
+                            </div>
+                            <div class="quantity-control">
+                                <button onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            updateSummary();
+        }
+
+        // Atualiza o resumo de totais (Subtotal, Taxa, Total)
+        function updateSummary() {
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+
+            // A taxa de entrega é zerada se for "Retirar no local"
+            const deliveryType = document.querySelector('input[name="tipoEntrega"]:checked');
+            if (deliveryType && deliveryType.value === 'Retirar no local') {
+                taxaEntregaAtual = 0.00;
+            } else {
+                taxaEntregaAtual = TAXA_ENTREGA_PADRAO;
+            }
+
+            const total = subtotal + taxaEntregaAtual;
+
+            document.getElementById('summary-subtotal').innerText = formatCurrency(subtotal);
+            document.getElementById('summary-taxa').innerText = formatCurrency(taxaEntregaAtual);
+            document.getElementById('summary-total').innerText = formatCurrency(total);
+        }
+
+
+        // ==============================================
+        // ============ LÓGICA DO CARRINHO ==============
+        // ==============================================
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const itemInCart = cart.find(item => item.id === productId);
+
+            if (itemInCart) {
+                itemInCart.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            console.log("Carrinho:", cart);
+            alert(`${product.name} adicionado ao carrinho!`);
+            renderCart(); // Atualiza a tela do carrinho, mesmo que não esteja visível
+        }
+
+        function updateQuantity(productId, change) {
+            const itemInCart = cart.find(item => item.id === productId);
+
+            if (itemInCart) {
+                itemInCart.quantity += change;
+
+                if (itemInCart.quantity <= 0) {
+                    // Remove o item se a quantidade for 0 ou menor
+                    cart = cart.filter(item => item.id !== productId);
+                }
+            }
+            
+            renderCart(); // Re-renderiza o carrinho e o resumo
+        }
+
+        // ==============================================
+        // ============ NAVEGAÇÃO ENTRE TELAS ===========
+        // ==============================================
+
+        function showScreen(screenId) {
+            // Esconde todas as telas
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Mostra a tela desejada
+            document.getElementById(screenId).classList.add('active');
+            
+            // Se for a tela do carrinho, re-renderiza
+            if (screenId === 'cart-screen') {
+                renderCart();
+            }
+        }
+
+        // ==============================================
+        // ============= LÓGICA DO CHECKOUT =============
+        // ==============================================
+
+        // Mostra/Esconde o campo de "Troco"
+        function handlePaymentChange() {
+            const paymentMethodEl = document.querySelector('input[name="pagamento"]:checked');
+            const trocoField = document.getElementById('troco-field');
+            
+            if (paymentMethodEl && paymentMethodEl.value === 'Dinheiro') {
+                trocoField.classList.add('visible');
+            } else {
+                trocoField.classList.remove('visible');
+            }
+        }
+        
+        // Mostra/Esconde o campo de "Endereço"
+        function handleDeliveryChange() {
+            const deliveryMethodEl = document.querySelector('input[name="tipoEntrega"]:checked');
+            const enderecoField = document.getElementById('endereco-field');
+            
+            if (deliveryMethodEl && deliveryMethodEl.value === 'Entrega') {
+                enderecoField.classList.add('visible');
+            } else {
+                enderecoField.classList.remove('visible');
+            }
+            // Atualiza o resumo (para zerar ou adicionar a taxa de entrega)
+            updateSummary();
+        }
+
+        // Ação principal do botão "Confirmar"
+        function confirmOrder() {
+            // 1. Coletar dados do formulário
+            const nome = document.getElementById('nome').value;
+            const deliveryTypeEl = document.querySelector('input[name="tipoEntrega"]:checked');
+            const paymentMethodEl = document.querySelector('input[name="pagamento"]:checked');
+
+            // 2. Validação
+            if (cart.length === 0) {
+                alert("Seu carrinho está vazio!");
+                return;
+            }
+            if (!deliveryTypeEl) {
+                alert("Por favor, escolha o Tipo de Entrega (Retirar ou Entrega).");
+                return;
+            }
+            if (!nome) {
+                alert("Por favor, preencha seu Nome.");
+                return;
+            }
+
+            const deliveryType = deliveryTypeEl.value;
+            let deliveryInfo = `*Tipo de Entrega:* ${deliveryType}`;
+            
+            if (deliveryType === 'Entrega') {
+                const endereco = document.getElementById('endereco').value;
+                if (!endereco) {
+                    alert("Por favor, preencha seu Endereço para entrega.");
+                    return;
+                }
+                deliveryInfo += `\n*Endereço:* ${endereco}`;
+            }
+
+            if (!paymentMethodEl) {
+                alert("Por favor, escolha uma forma de pagamento.");
+                return;
+            }
+
+            const paymentMethod = paymentMethodEl.value;
+            let paymentInfo = `*Forma de Pagamento:* ${paymentMethod}`;
+
+            // 3. Coletar dados de pagamento (Troco)
+            if (paymentMethod === 'Dinheiro') {
+                const troco = document.getElementById('troco').value;
+                if (troco) {
+                    paymentInfo += `\n*Troco:* ${troco}`;
+                } else {
+                    paymentInfo += `\n*Troco:* Não precisa`;
+                }
+            }
+            
+            // 4. Montar a mensagem do pedido
+            let subtotal = 0;
+            let itemsList = "";
+            cart.forEach(item => {
+                itemsList += `\n- ${item.quantity}x ${item.name} (${formatCurrency(item.price * item.quantity)})`;
+                subtotal += item.price * item.quantity;
+            });
+
+            // Taxa de entrega já foi calculada e armazenada em 'taxaEntregaAtual'
+            const total = subtotal + taxaEntregaAtual;
+
+            // Formata a mensagem final (armazenada globalmente)
+            MENSAGEM_WHATSAPP = `
+*--- NOVO PEDIDO ---*
+
+*Cliente:* ${nome}
+${deliveryInfo}
+
+*Itens do Pedido:*
+${itemsList}
+
+---------------------------
+*Subtotal:* ${formatCurrency(subtotal)}
+*Taxa de Entrega:* ${formatCurrency(taxaEntregaAtual)}
+*Total:* *${formatCurrency(total)}*
+
+${paymentInfo}
+            `;
+
+            // 5. Decidir o próximo passo (PIX ou Envio Direto)
+            if (paymentMethod === 'Pix') {
+                // Atualiza as informações do modal PIX
+                document.getElementById('pix-restaurant-name').innerText = NOME_DO_SEU_RESTAURANTE;
+                document.getElementById('pix-key').innerText = SUA_CHAVE_PIX;
+                // Mostra o modal PIX
+                document.getElementById('pix-modal').classList.add('visible');
+            } else {
+                // Envia direto para o WhatsApp
+                sendWhatsAppMessage();
+            }
+        }
+
+        // Função final que abre o WhatsApp (agora chamada pelo modal ou direto)
+        function sendWhatsAppMessage() {
+            // Esconde o modal (se estiver aberto)
+            document.getElementById('pix-modal').classList.remove('visible');
+            
+            // Codifica a mensagem para URL
+            const encodedMessage = encodeURIComponent(MENSAGEM_WHATSAPP.trim());
+            const whatsappUrl = `https://wa.me/${SEU_NUMERO_WHATSAPP}?text=${encodedMessage}`;
+
+            // Abre o WhatsApp
+            window.open(whatsappUrl, '_blank');
+            
+            // Reseta o formulário, limpa o carrinho e volta para a home
+            resetApp();
+            
+            alert("Seu pedido foi formatado! Agora, envie a mensagem no WhatsApp.");
+        }
+
+        // Limpa o estado do app
+        function resetApp() {
+             // Limpa o carrinho
+            cart = [];
+            
+            // Reseta o formulário
+            document.getElementById('nome').value = '';
+            document.getElementById('endereco').value = '';
+            document.getElementById('troco').value = '';
+            document.getElementById('search-input').value = ''; // Limpa a pesquisa
+            
+            // Desmarca seleções de rádio
+            if (document.querySelector('input[name="pagamento"]:checked')) {
+                document.querySelector('input[name="pagamento"]:checked').checked = false;
+            }
+            if (document.querySelector('input[name="tipoEntrega"]:checked')) {
+                document.querySelector('input[name="tipoEntrega"]:checked').checked = false;
+            }
+
+            // Esconde campos condicionais
+            handlePaymentChange();
+            handleDeliveryChange();
+            
+            // Reseta filtros
+            currentSearchTerm = '';
+            filterByCategory('all'); // Volta para a categoria 'Todos'
+
+            // Volta para a home
+            showScreen('home-screen');
+        }
+
+
+        // ==============================================
+        // ============= INICIALIZAÇÃO ==================
+        // ==============================================
+        
+        // Quando a página carregar, renderiza os produtos
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+        });
+
+    </script>
+</body>
+</html>
